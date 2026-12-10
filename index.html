@@ -1,18 +1,18 @@
-# Brawl Stars Archipelago
-
-A mobile-first companion tracker for a Brawl Stars Archipelago slot. This repository will host the browser-based tracker and its deployment workflow.
-
-## Planned deployment
-
-The site will be published with GitHub Pages at:
-
-https://thatoneguy2369.github.io/Brawl-AP/
-
-## Project
-
-- Mobile-first interface for iPhone, iPad, and desktop browsers.
-- Manual match and progression tracking.
-- Room connection support where the Archipelago host supports browser WebSockets.
-- Static GitHub Pages hosting; this repository does not host an Archipelago server.
-
-Never commit room passwords, access tokens, or other secrets to this public repository.
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#121019"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Brawl AP"><link rel="manifest" href="manifest.webmanifest"><title>Brawl Stars Archipelago</title>
+<style>
+:root{color-scheme:dark;--bg:#121019;--panel:#211c30;--line:#39304f;--ink:#fff;--muted:#b7aecb;--yellow:#ffc928;--green:#3ddc84}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:600 16px system-ui,sans-serif;padding:env(safe-area-inset-top) 16px calc(86px + env(safe-area-inset-bottom))}header{max-width:760px;margin:auto;padding:18px 0}h1{font-size:30px;margin:0;color:var(--yellow)}header p{color:var(--muted);margin:4px 0}.wrap{max-width:760px;margin:auto}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input,button{font:inherit}input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#100d17;color:white;font-size:16px}button{border:0;border-radius:11px;padding:12px;background:var(--yellow);color:#241700;font-weight:900;min-height:46px}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#15111f;padding:12px;border-radius:12px}.stat b{display:block;font-size:24px;color:var(--yellow)}.stat small{color:var(--muted)}.tabs{position:fixed;bottom:0;left:0;right:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#0b0910;display:flex;gap:8px}.tabs button{flex:1;background:var(--panel);color:white}.tabs button.active{background:var(--yellow);color:#241700}.hidden{display:none!important}.muted{color:var(--muted)}.log{padding:10px 0;border-bottom:1px solid var(--line)}.log:last-child{border:0}.pill{display:inline-block;background:#15111f;border-radius:99px;padding:4px 9px;color:var(--muted);font-size:12px}#status{color:var(--muted);font-size:13px;margin-top:10px}
+</style></head><body><header><h1>BRAWL STARS</h1><p>Archipelago companion tracker</p></header><main class="wrap">
+<section id="dashboard" class="card"><div class="stats"><div class="stat"><b id="wins">0</b><small>Wins</small></div><div class="stat"><b id="losses">0</b><small>Losses</small></div><div class="stat"><b id="streak">0</b><small>Current streak</small></div></div></section>
+<section id="match" class="card"><h2>Log a match</h2><label for="brawler">Brawler</label><input id="brawler" placeholder="Enter brawler"><label for="mode">Game mode</label><input id="mode" placeholder="Enter mode"><label for="result">Result</label><div class="row"><button id="win">🏆 Win</button><button id="loss" style="background:#ff6575">Loss</button></div><label for="notes">Notes (optional)</label><input id="notes" placeholder="Anything to remember?"><p id="status" role="status">Match history is saved on this device.</p></section>
+<section id="history" class="card hidden"><h2>Match history</h2><div id="entries" class="muted">No matches logged yet.</div><button id="clear" style="margin-top:12px;background:#493044;color:white">Clear history</button></section>
+<section id="setup" class="card hidden"><h2>Archipelago connection</h2><p class="muted">Connection support depends on your Brawl Stars APWorld's room protocol and browser-compatible WebSocket support. This starter site currently tracks matches locally; it does not send Archipelago location checks yet.</p><label for="room">Room address</label><input id="room" placeholder="host:port"><label for="slot">Slot name</label><input id="slot" placeholder="Your generated slot name"><label for="password">Room password (if required)</label><input id="password" type="password"><p class="muted">These fields are not transmitted or saved. Do not enter credentials until live room support is implemented.</p></section>
+</main><nav class="tabs"><button class="active" data-tab="match">Match</button><button data-tab="history">History</button><button data-tab="setup">Room setup</button></nav>
+<script>
+const KEY="brawl-ap-matches-v1";let matches=[];try{matches=JSON.parse(localStorage.getItem(KEY)||"[]")}catch{}
+const $=id=>document.getElementById(id);function save(){localStorage.setItem(KEY,JSON.stringify(matches));render()}
+function render(){$("wins").textContent=matches.filter(x=>x.result==="Win").length;$("losses").textContent=matches.filter(x=>x.result==="Loss").length;let s=0;for(const m of matches){if(m.result==="Win")s++;else s=0}$("streak").textContent=s;$("entries").innerHTML=matches.length?matches.slice().reverse().map(m=>'<div class="log"><b>'+esc(m.result)+" · "+esc(m.brawler||"Unknown brawler")+'</b><div class="muted">'+esc(m.mode||"Mode not set")+(m.notes?" · "+esc(m.notes):"")+'</div><span class="pill">'+new Date(m.date).toLocaleString()+'</span></div>').join(""):'No matches logged yet.'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function add(result){matches.push({result,brawler:$("brawler").value.trim(),mode:$("mode").value.trim(),notes:$("notes").value.trim(),date:Date.now()});save();$("status").textContent=result+" recorded on this device."}
+$("win").onclick=()=>add("Win");$("loss").onclick=()=>add("Loss");$("clear").onclick=()=>{if(confirm("Delete all locally saved match history?")){matches=[];save()}};document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["match","history","setup"].forEach(x=>$(x).classList.toggle("hidden",x!==b.dataset.tab))});render();
+</script></body></html>
