@@ -1,18 +1,495 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#121019"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Brawl AP"><link rel="manifest" href="manifest.webmanifest"><title>Brawl Stars Archipelago</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brawl Stars AP</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brawl AP">
+<meta name="theme-color" content="#121019">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#121019;--panel:#211c30;--line:#39304f;--ink:#fff;--muted:#b7aecb;--yellow:#ffc928;--green:#3ddc84}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:600 16px system-ui,sans-serif;padding:env(safe-area-inset-top) 16px calc(86px + env(safe-area-inset-bottom))}header{max-width:760px;margin:auto;padding:18px 0}h1{font-size:30px;margin:0;color:var(--yellow)}header p{color:var(--muted);margin:4px 0}.wrap{max-width:760px;margin:auto}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input,button{font:inherit}input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#100d17;color:white;font-size:16px}button{border:0;border-radius:11px;padding:12px;background:var(--yellow);color:#241700;font-weight:900;min-height:46px}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#15111f;padding:12px;border-radius:12px}.stat b{display:block;font-size:24px;color:var(--yellow)}.stat small{color:var(--muted)}.tabs{position:fixed;bottom:0;left:0;right:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#0b0910;display:flex;gap:8px}.tabs button{flex:1;background:var(--panel);color:white}.tabs button.active{background:var(--yellow);color:#241700}.hidden{display:none!important}.muted{color:var(--muted)}.log{padding:10px 0;border-bottom:1px solid var(--line)}.log:last-child{border:0}.pill{display:inline-block;background:#15111f;border-radius:99px;padding:4px 9px;color:var(--muted);font-size:12px}#status{color:var(--muted);font-size:13px;margin-top:10px}
-</style></head><body><header><h1>BRAWL STARS</h1><p>Archipelago companion tracker</p></header><main class="wrap">
-<section id="dashboard" class="card"><div class="stats"><div class="stat"><b id="wins">0</b><small>Wins</small></div><div class="stat"><b id="losses">0</b><small>Losses</small></div><div class="stat"><b id="streak">0</b><small>Current streak</small></div></div></section>
-<section id="match" class="card"><h2>Log a match</h2><label for="brawler">Brawler</label><input id="brawler" placeholder="Enter brawler"><label for="mode">Game mode</label><input id="mode" placeholder="Enter mode"><label for="result">Result</label><div class="row"><button id="win">🏆 Win</button><button id="loss" style="background:#ff6575">Loss</button></div><label for="notes">Notes (optional)</label><input id="notes" placeholder="Anything to remember?"><p id="status" role="status">Match history is saved on this device.</p></section>
-<section id="history" class="card hidden"><h2>Match history</h2><div id="entries" class="muted">No matches logged yet.</div><button id="clear" style="margin-top:12px;background:#493044;color:white">Clear history</button></section>
-<section id="setup" class="card hidden"><h2>Archipelago connection</h2><p class="muted">Connection support depends on your Brawl Stars APWorld's room protocol and browser-compatible WebSocket support. This starter site currently tracks matches locally; it does not send Archipelago location checks yet.</p><label for="room">Room address</label><input id="room" placeholder="host:port"><label for="slot">Slot name</label><input id="slot" placeholder="Your generated slot name"><label for="password">Room password (if required)</label><input id="password" type="password"><p class="muted">These fields are not transmitted or saved. Do not enter credentials until live room support is implemented.</p></section>
-</main><nav class="tabs"><button class="active" data-tab="match">Match</button><button data-tab="history">History</button><button data-tab="setup">Room setup</button></nav>
+/* VOICE: loud, arcade, thumb-first. IDEA: an in-game result screen. TYPE: Lilita One + Nunito. */
+:root{--bg:#121019;--panel:#1e1a2b;--panel2:#2a2440;--ink:#fff;--mute:#a69fbf;--yel:#ffc928;--yel2:#ff9f1a;
+ --grn:#3ddc84;--red:#ff4d5e;--blu:#4cc3ff;--r:16px;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+h1,h2,.big{font-family:"Lilita One",Impact,sans-serif;font-weight:400;letter-spacing:.3px;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+input{font-size:16px;width:100%;padding:13px 14px;border-radius:12px;border:2px solid var(--panel2);background:#0d0b13;outline:none}
+input:focus{border-color:var(--yel)}
+:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* connect */
+#connect{min-height:100%;display:grid;place-items:center;padding:24px 18px}
+.card{width:min(440px,100%);background:var(--panel);border-radius:22px;padding:26px 22px;box-shadow:0 10px 0 #0a0810}
+.logo{font-size:44px;line-height:1;color:var(--yel);text-shadow:0 4px 0 #a35b00}
+.logo small{display:block;font-size:20px;color:var(--ink);text-shadow:none;margin-top:6px}
+label{display:block;margin:16px 0 6px;color:var(--mute);font-size:14px}
+.cta{width:100%;margin-top:22px;padding:15px;border-radius:14px;background:linear-gradient(var(--yel),var(--yel2));
+ color:#2b1600;font-family:"Lilita One",sans-serif;font-size:24px;box-shadow:0 5px 0 #a35b00;transition:transform .08s}
+.cta:active{transform:translateY(4px);box-shadow:0 1px 0 #a35b00}
+.cta:disabled{filter:grayscale(1) brightness(.6)}
+.err{color:var(--red);margin-top:12px;min-height:1.4em}
+.hint{color:var(--mute);font-size:13px;margin-top:14px}
+</style>
+</head>
+<body>
+<section id="connect">
+ <form class="card" id="cform">
+  <div class="logo">BRAWL STARS<small>Archipelago</small></div>
+  <label for="f-server">Room address</label>
+  <input id="f-server" placeholder="archipelago.gg:38281" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+  <label for="f-slot">Slot name</label>
+  <input id="f-slot" placeholder="the name: from your YAML" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+  <label for="f-pass">Password (if any)</label>
+  <input id="f-pass" type="password" autocomplete="off">
+  <button class="cta" id="cbtn">Connect</button>
+  <div class="err" id="cerr" role="alert"></div>
+  <div class="hint">Tip: in Safari tap Share → Add to Home Screen to use this like an app.</div>
+ </form>
+</section>
+
+<style>
+#app{min-height:100%;display:flex;flex-direction:column;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(#121019 70%,#12101900);padding:12px 16px 14px}
+.top-row{display:flex;align-items:center;gap:10px}
+.top h1{font-size:26px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--red);flex:none;box-shadow:0 0 0 4px #ff4d5e33}
+.dot.on{background:var(--grn);box-shadow:0 0 0 4px #3ddc8433}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.stat{background:var(--panel);border-radius:12px;padding:8px 10px}
+.stat b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:24px;line-height:1.1;white-space:nowrap}
+.stat span{font-size:12px;color:var(--mute)}
+.stat.star b{color:var(--yel)}
+.bar{height:6px;border-radius:3px;background:var(--panel2);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yel);width:0;transition:width .4s}
+main{padding:0 16px;flex:1;max-width:760px;width:100%;margin:0 auto}
+h2{font-size:22px;margin:18px 0 10px}
+h2 em{font-style:normal;color:var(--mute);font-family:Nunito,sans-serif;font-weight:800;font-size:14px;margin-left:6px}
+.row{display:flex;gap:10px;align-items:center}
+.toggle{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;white-space:nowrap;padding:8px 0;min-height:44px}
+.toggle input{width:22px;height:22px;accent-color:var(--yel)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.chip{min-height:48px;padding:8px 10px;border-radius:12px;background:var(--panel);text-align:center;font-weight:800;font-size:15px;
+ box-shadow:0 3px 0 #0a0810;line-height:1.15;word-break:break-word}
+.chip[aria-pressed=true]{background:var(--yel);color:#2b1600;box-shadow:0 3px 0 #a35b00}
+.chip.locked{opacity:.38}
+.chip.locked::after{content:" 🔒";font-size:12px}
+.modes{display:flex;flex-wrap:wrap;gap:8px}
+.modes .chip{flex:1 1 140px}
+.submit-wrap{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));margin-top:18px;z-index:4}
+.starline{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border-radius:14px;padding:6px 14px;margin-top:16px}
+.empty{color:var(--mute);padding:14px 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);padding:5px;border-radius:14px;margin-top:6px}
+.seg button{padding:11px;border-radius:10px;background:none;font-family:"Lilita One",sans-serif;font-size:20px;color:var(--mute);min-height:48px}
+.seg button[aria-pressed=true]{background:var(--grn);color:#062b17}
+.seg button.loss[aria-pressed=true]{background:var(--red);color:#2b060b}
+.stats-in{display:grid;gap:8px;margin-top:10px}
+.stepper{display:grid;grid-template-columns:auto 52px minmax(0,1fr) 52px;gap:8px;align-items:center;background:var(--panel);border-radius:14px;padding:8px 10px}
+.stepper span{font-weight:800;min-width:72px}
+.stepper button{height:44px;border-radius:10px;background:var(--panel2);font-size:22px;font-weight:800}
+.stepper input{text-align:center;padding:10px 6px}
+.ms{background:var(--panel);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.ms .row{justify-content:space-between}
+.ms small{color:var(--mute)}
+</style>
+<section id="app" class="hide">
+ <header class="top">
+  <div class="top-row"><span class="dot" id="dot" title="connection"></span><h1 id="who">…</h1></div>
+  <div class="stats">
+   <div class="stat star"><b id="s-tok">0/0</b><span>Star Tokens</span><div class="bar"><i id="s-bar"></i></div></div>
+   <div class="stat"><b id="s-wins">0</b><span>Wins counted</span></div>
+   <div class="stat"><b id="s-left">0</b><span>Checks left</span></div>
+  </div>
+ </header>
+ <main>
+  <div id="tab-win">
+   <div class="seg" role="group" aria-label="Result"><button id="r-win" aria-pressed="true">Win</button><button id="r-loss" class="loss" aria-pressed="false">Loss</button></div>
+   <h2>Brawler <em id="sel-b">pick one</em></h2>
+   <div class="row"><input id="q" placeholder="Search brawlers" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label class="toggle"><input type="checkbox" id="showlocked">Locked</label></div>
+   <div class="grid" id="bgrid" style="margin-top:10px"></div>
+   <h2>Mode <em id="sel-m">pick one</em></h2>
+   <div class="modes" id="mgrid"></div>
+   <div class="starline"><span class="big" style="font-size:20px">Star Player ⭐</span>
+    <label class="toggle"><input type="checkbox" id="star">I was Star Player</label></div>
+   <h2>Match stats <em>optional</em></h2>
+   <div class="stats-in">
+    <div class="stepper"><span>Kills</span><button data-step="kills" data-d="-1" aria-label="fewer kills">−</button><input id="in-kills" type="number" inputmode="numeric" min="0" value="0"><button data-step="kills" data-d="1" aria-label="more kills">+</button></div>
+    <div class="stepper"><span>Damage</span><button data-step="damage" data-d="-1000" aria-label="less damage">−</button><input id="in-damage" type="number" inputmode="numeric" min="0" value="0"><button data-step="damage" data-d="1000" aria-label="more damage">+</button></div>
+    <div class="stepper" id="goals-row"><span>Goals</span><button data-step="goals" data-d="-1" aria-label="fewer goals">−</button><input id="in-goals" type="number" inputmode="numeric" min="0" value="0"><button data-step="goals" data-d="1" aria-label="more goals">+</button></div>
+   </div>
+   <div class="submit-wrap"><button class="cta" id="submit" disabled>Submit Win</button></div>
+  </div>
+  <div id="tab-col" class="hide">
+   <h2>Milestones</h2><div id="ms"></div>
+   <h2>Modes <em id="col-mc"></em></h2><div class="modes" id="col-m"></div>
+   <h2>Brawlers <em id="col-bc"></em></h2><div class="grid" id="col-b"></div>
+  </div>
+  <div id="tab-feed" class="hide"><h2>Feed</h2><div id="feed"></div></div>
+ </main>
+</section>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);background:#0b0910;
+ padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:2px solid var(--panel2)}
+nav button{background:none;padding:10px 4px;border-radius:12px;font-family:"Lilita One",sans-serif;font-size:18px;color:var(--mute);min-height:52px}
+nav button[aria-selected=true]{color:var(--yel);background:var(--panel)}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--panel);border-radius:14px;margin-bottom:8px}
+.item .ic{font-size:22px;line-height:1}
+.item.trap{background:#3a1520;border:2px solid var(--red)}
+.item.win{background:#123323;border:2px solid #1d6b43}
+.item small{display:block;color:var(--mute);font-size:13px}
+.item.new{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.94);opacity:.3}100%{transform:none;opacity:1}}
+.modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:24px;background:#000b;backdrop-filter:blur(3px)}
+.modal .card{text-align:center}
+.modal .big{font-size:46px;line-height:1}
+.modal.trap .big{color:var(--red);text-shadow:0 4px 0 #6b0f1a}
+.modal.good .big{color:var(--grn);text-shadow:0 4px 0 #0e5a33}
+.modal.goal .big{color:var(--yel);text-shadow:0 4px 0 #a35b00}
+.modal ul{list-style:none;padding:0;margin:14px 0 0;text-align:left}
+.modal li{padding:7px 10px;background:var(--panel2);border-radius:10px;margin-top:6px}
+.modal p{margin:12px 0 0}
+</style>
+<nav id="nav" class="hide" role="tablist">
+ <button role="tab" aria-selected="true" data-tab="win">Match</button>
+ <button role="tab" aria-selected="false" data-tab="col">Progress</button>
+ <button role="tab" aria-selected="false" data-tab="feed">Feed</button>
+</nav>
+<div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="big" id="m-title"></div><div id="m-body"></div>
+ <button class="cta" id="m-ok">OK</button></div></div>
+
 <script>
-const KEY="brawl-ap-matches-v1";let matches=[];try{matches=JSON.parse(localStorage.getItem(KEY)||"[]")}catch{}
-const $=id=>document.getElementById(id);function save(){localStorage.setItem(KEY,JSON.stringify(matches));render()}
-function render(){$("wins").textContent=matches.filter(x=>x.result==="Win").length;$("losses").textContent=matches.filter(x=>x.result==="Loss").length;let s=0;for(const m of matches){if(m.result==="Win")s++;else s=0}$("streak").textContent=s;$("entries").innerHTML=matches.length?matches.slice().reverse().map(m=>'<div class="log"><b>'+esc(m.result)+" · "+esc(m.brawler||"Unknown brawler")+'</b><div class="muted">'+esc(m.mode||"Mode not set")+(m.notes?" · "+esc(m.notes):"")+'</div><span class="pill">'+new Date(m.date).toLocaleString()+'</span></div>').join(""):'No matches logged yet.'}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function add(result){matches.push({result,brawler:$("brawler").value.trim(),mode:$("mode").value.trim(),notes:$("notes").value.trim(),date:Date.now()});save();$("status").textContent=result+" recorded on this device."}
-$("win").onclick=()=>add("Win");$("loss").onclick=()=>add("Loss");$("clear").onclick=()=>{if(confirm("Delete all locally saved match history?")){matches=[];save()}};document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["match","history","setup"].forEach(x=>$(x).classList.toggle("hidden",x!==b.dataset.tab))});render();
-</script></body></html>
+{
+const D = {"GAME":"Brawl Stars","BRAWLERS":["Shelly","Colt","Bull","Brock","Rico","Spike","Barley","Jessie","Nita","Dynamike","El Primo","Mortis","Crow","Poco","Bo","Piper","Pam","Tara","Darryl","Penny","Frank","Gene","Tick","Leon","Rosa","Carl","Bibi","8-Bit","Sandy","Bea","Emz","Mr. P","Max","Jacky","Gale","Nani","Sprout","Surge","Colette","Amber","Lou","Byron","Edgar","Ruffs","Stu","Belle","Squeak","Grom","Buzz","Griff","Ash","Meg","Lola","Fang","Eve","Janet","Bonnie","Otis","Sam","Gus","Buster","Chester","Gray","Mandy","R-T","Willow","Maisie","Hank","Cordelius","Doug","Pearl","Chuck","Charlie","Mico","Kenji","Moe","Clancy","Berry","Lily","Draco","Angelo","Melodie","Larry & Lawrie","Kit","Mina","Ziggy","Gigi","Juju","Shade","Meeple","Ollie","Lumi","Finx","Jae-Yong","Kaze","Alli","Trunk","Pierce","Glowbert","Sirius","Najia","Damian","Starr Nova","Bolt","Nori","Wendy","Cosmo","Vince","Thunder Frogs"],"MODES":{"Gem Grab":["gemGrab"],"Brawl Ball":["brawlBall","brawlBall5V5"],"Heist":["heist"],"Bounty":["bounty"],"Knockout":["knockout","knockout5V5"],"Hot Zone":["hotZone"],"Wipeout":["wipeout","wipeout5V5"],"Solo Showdown":["soloShowdown"],"Duo Showdown":["duoShowdown"],"Trio Showdown":["trioShowdown"],"Duels":["duels"],"Basket Brawl":["basketBrawl"],"Volley Brawl":["volleyBrawl"],"Ranked":["ranked"]},"STAR_TOKEN":"Star Token","FILLER":["Coins","Power Points","Bling","Credits","Gems"],"TRAPS":{"Random Pick Trap":"Your next match must use a RANDOM unlocked brawler.","No Gadget Trap":"Your next match: no gadgets allowed.","No Super Trap":"Your next match: no supers allowed (hypercharge included).","Trophy Tax Trap":"Your next win doesn't count toward any check."},"ITEM_BASE":7270000,"LOC_BASE":7290000,"STATS":{"stars":["Star Player",1],"kills":["Kills",60],"damage":["Damage",300000],"goals":["Goals",15]},"STAT_KEYS":["stars","kills","damage","goals"],"GOAL_MODES":["Brawl Ball","Basket Brawl","Volley Brawl"]};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, "");
+const store = {get(k, d){try{const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v)}catch{return d}},
+               set(k, v){try{localStorage.setItem(k, JSON.stringify(v))}catch{}}};
+
+// ---- ids (must match data.py) ----
+const MODE_NAMES = Object.keys(D.MODES);
+const ITEM = {}; D.BRAWLERS.forEach((b, i) => ITEM[D.ITEM_BASE + i] = b);
+MODE_NAMES.forEach((m, i) => ITEM[D.ITEM_BASE + 500 + i] = m);
+ITEM[D.ITEM_BASE + 900] = D.STAR_TOKEN;
+D.FILLER.forEach((f, i) => ITEM[D.ITEM_BASE + 910 + i] = f);
+Object.keys(D.TRAPS).forEach((t, i) => ITEM[D.ITEM_BASE + 950 + i] = t);
+const locId = {
+  bwin: (b, n) => D.LOC_BASE + D.BRAWLERS.indexOf(b) * 20 + (n - 1),
+  star: b => D.LOC_BASE + 5000 + D.BRAWLERS.indexOf(b),
+  mwin: (m, n) => D.LOC_BASE + 6000 + MODE_NAMES.indexOf(m) * 100 + (n - 1),
+  mile: t => D.LOC_BASE + 10000 + t,
+  stat: (st, k) => D.LOC_BASE + 20000 + D.STAT_KEYS.indexOf(st) * 1000 + k,
+};
+const LOCNAME = {};  // filled per seed
+
+// ---- state ----
+let ws = null, sd = null, team = 0, slot = -1, seed = "", items = [], checked = new Set(), missing = new Set();
+let players = {}, waiters = {}, cfg = store.get("bsap_cfg", {}), busy = false, goalSent = false, wantOnline = false;
+let selB = null, selM = null, won = true, totals = {};
+const uuid = store.get("bsap_uuid", null) || (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+store.set("bsap_uuid", uuid);
+
+$("f-server").value = cfg.server || "archipelago.gg:";
+$("f-slot").value = cfg.slot || "";
+$("f-pass").value = cfg.pass || "";
+
+// ---- connection ----
+function uris(server){
+  server = server.trim();
+  if (server.includes("://")) return [server];
+  if (!/:\d+$/.test(server)) server += ":38281";
+  return location.protocol === "https:" ? ["wss://" + server] : ["wss://" + server, "ws://" + server];
+}
+function send(...msgs){ if (ws && ws.readyState === 1) ws.send(JSON.stringify(msgs)); else throw new Error("offline"); }
+function request(msg){
+  const id = Math.random().toString(36).slice(2);
+  msg.brawl_req = id;
+  return new Promise((res, rej) => {
+    waiters[id] = res;
+    try { send(msg); } catch (e) { delete waiters[id]; return rej(e); }
+    setTimeout(() => { if (waiters[id]) { delete waiters[id]; rej(new Error("timeout")); } }, 10000);
+  });
+}
+const getVals = keys => request({cmd: "Get", keys}).then(r => r.keys);
+const addVal = (key, n) => request({cmd: "Set", key, default: 0, want_reply: true,
+  operations: [{operation: "add", value: n}]}).then(r => r.value);
+const key = st => `brawlstars_${st}_${team}_${slot}`;
+const ALLKEYS = () => ["wins", "taxused", ...D.STAT_KEYS].map(key);
+
+function connect(list = uris(cfg.server)){
+  if (!list.length) { setOnline(false); return; }
+  const [uri, ...rest] = list;
+  let opened = false;
+  try { ws = new WebSocket(uri); } catch { return connect(rest); }
+  ws.onopen = () => { opened = true; };
+  ws.onmessage = e => { for (const m of JSON.parse(e.data)) handle(m); };
+  ws.onclose = () => {
+    setOnline(false);
+    if (!opened && rest.length) return connect(rest);
+    if (!opened && !sd) { $("cerr").textContent = "Couldn't reach that room. Check the address (and that the room is up)."; $("cbtn").disabled = false; return; }
+    if (wantOnline && document.visibilityState === "visible") setTimeout(() => { if (!ws || ws.readyState > 1) connect(); }, 3000);
+  };
+}
+document.addEventListener("visibilitychange", () => {  // iOS kills sockets in the background
+  if (document.visibilityState === "visible" && wantOnline && (!ws || ws.readyState > 1)) connect();
+});
+
+function handle(m){
+  switch (m.cmd) {
+  case "RoomInfo":
+    seed = m.seed_name;
+    send({cmd: "Connect", game: D.GAME, name: cfg.slot, password: cfg.pass || "", uuid,
+          version: {major: 0, minor: 6, build: 4, class: "Version"}, items_handling: 7, tags: ["WebApp"], slot_data: true});
+    break;
+  case "ConnectionRefused":
+    wantOnline = false; ws.close();
+    $("cerr").textContent = "Refused: " + (m.errors || []).join(", ") +
+      ((m.errors || []).includes("InvalidSlot") ? " (check the slot name, it's case-sensitive)" : "");
+    $("cbtn").disabled = false; showConnect(); break;
+  case "Connected":
+    sd = m.slot_data; team = m.team; slot = m.slot; items = [];
+    checked = new Set(m.checked_locations); missing = new Set(m.missing_locations);
+    players = Object.fromEntries((m.players || []).map(p => [p.slot, p.alias || p.name]));
+    buildNames(); setOnline(true); showApp(); renderAll(); refreshWins(); break;
+  case "ReceivedItems":
+    if (m.index === 0) items = [];
+    else if (m.index !== items.length) { send({cmd: "Sync"}); break; }
+    items.push(...m.items); onItems(); break;
+  case "RoomUpdate":
+    if (m.checked_locations) for (const id of m.checked_locations) { checked.add(id); missing.delete(id); }
+    if (m.players) players = Object.fromEntries(m.players.map(p => [p.slot, p.alias || p.name]));
+    renderStats(); break;
+  case "Retrieved": case "SetReply":
+    if (waiters[m.brawl_req]) { waiters[m.brawl_req](m); delete waiters[m.brawl_req]; }
+    break;
+  }
+}
+
+function buildNames(){
+  for (const k in LOCNAME) delete LOCNAME[k];
+  for (const b of sd.brawler_pool) {
+    for (let n = 1; n <= sd.wins_per_brawler; n++) LOCNAME[locId.bwin(b, n)] = `${b} Win ${n}`;
+    LOCNAME[locId.star(b)] = `${b} Star Player`;
+  }
+  for (const md of sd.modes) for (let n = 1; n <= sd.wins_per_mode; n++) LOCNAME[locId.mwin(md, n)] = `${md} Win ${n}`;
+  for (let k = 1; k <= sd.total_win_milestones; k++) LOCNAME[locId.mile(k * sd.milestone_step)] = `Total Wins ${k * sd.milestone_step}`;
+  for (const st of D.STAT_KEYS) { const [cnt, step] = ms(st);
+    for (let k = 1; k <= cnt; k++) LOCNAME[locId.stat(st, k)] = `${D.STATS[st][0]} Milestone ${k} (${(k * step).toLocaleString()})`; }
+}
+const unlocked = () => new Set(items.map(i => ITEM[i.item]));
+const count = name => items.filter(i => ITEM[i.item] === name).length;
+const isChecked = id => checked.has(id) || !missing.has(id);
+
+// ---- match logic (mirrors tracker.py) ----
+const ms = st => (sd.stat_milestones || {})[st] || [0, 1];
+function statLocs(st, total){ const [cnt, step] = ms(st), out = [];
+  for (let k = 1; k <= cnt; k++) if (k * step <= total && !isChecked(locId.stat(st, k))) out.push(locId.stat(st, k));
+  return out; }
+function statNext(st, total){ const [cnt, step] = ms(st), n = (Math.floor(total / step) + 1) * step; return cnt && n <= cnt * step ? n : null; }
+function validate(md, k, dmg, g){
+  for (const [st, v] of [["kills", k], ["damage", dmg], ["goals", g]]) {
+    if (!Number.isInteger(v) || v < 0) return `${st} must be a whole number`;
+    if (v > D.STATS[st][1]) return `${v.toLocaleString()} ${st} in one match looks like a typo`;
+  }
+  if (g && !D.GOAL_MODES.includes(md)) return "goals only count in " + D.GOAL_MODES.join(", ");
+  return null;
+}
+function nextLoc(ids){ return ids.find(id => !isChecked(id)); }
+function locationsFor(b, md, star, total){
+  const out = [];
+  const bl = nextLoc(Array.from({length: sd.wins_per_brawler}, (_, i) => locId.bwin(b, i + 1)));
+  const ml = nextLoc(Array.from({length: sd.wins_per_mode}, (_, i) => locId.mwin(md, i + 1)));
+  if (bl != null) out.push(bl);
+  if (ml != null) out.push(ml);
+  for (let k = 1; k <= sd.total_win_milestones; k++) {
+    const need = k * sd.milestone_step, id = locId.mile(need);
+    if (need <= total && !isChecked(id)) out.push(id);
+  }
+  if (star && sd.star_player_checks && !isChecked(locId.star(b))) out.push(locId.star(b));
+  return out;
+}
+async function submitWin(){
+  if (busy || !selB || !selM) return;
+  const un = unlocked();
+  if (!un.has(selB) || !un.has(selM)) return modal("bad", "Nope", `<p>${esc(!un.has(selB) ? selB : selM)} is still locked.</p>`);
+  const b = selB, md = selM, star = $("star").checked, w = won;
+  const num = id => Number($(id).value || 0);
+  const kills = num("in-kills"), dmg = num("in-damage"), goals = D.GOAL_MODES.includes(md) ? num("in-goals") : 0;
+  const bad = validate(md, kills, dmg, goals);
+  if (bad) return modal("trap", "Check that", `<p>${esc(bad)}.</p>`);
+  busy = true; $("submit").disabled = true; $("submit").textContent = "Sending…";
+  const label = `${b} · ${md}${star ? " ⭐" : ""}`;
+  try {
+    const v = await getVals([key("taxused")]);
+    if (w && count("Trophy Tax Trap") - (v[key("taxused")] || 0) > 0) {
+      await addVal(key("taxused"), 1);
+      addFeed("trap", "🪤", "Trophy Tax ate your win", label);
+      modal("trap", "TAXED!", "<p>The Trophy Tax Trap ate this win and its stats. Next one counts!</p>");
+    } else {
+      const ids = [], prog = [];
+      if (w) {
+        const total = await addVal(key("wins"), 1); totals.wins = total;
+        ids.push(...locationsFor(b, md, star, total)); prog.push(`Win #${total}`);
+      } else if (star && sd.star_player_checks && !isChecked(locId.star(b))) ids.push(locId.star(b));
+      for (const [st, val] of [["stars", star ? 1 : 0], ["kills", kills], ["damage", dmg], ["goals", goals]]) {
+        if (!val) continue;
+        const t = await addVal(key(st), val); totals[st] = t;
+        for (const id of statLocs(st, t)) if (!ids.includes(id)) ids.push(id);
+        const n = statNext(st, t); prog.push(`${D.STATS[st][0]} ${t.toLocaleString()}${n ? " / " + n.toLocaleString() : ""}`);
+      }
+      if (ids.length) send({cmd: "LocationChecks", locations: ids});
+      ids.forEach(id => { checked.add(id); missing.delete(id); });
+      addFeed(w ? "win" : "", w ? "🏆" : "📊", `${w ? "Win" : "Loss"}: ${label}`, ids.map(id => LOCNAME[id]).join(", ") || prog.join(" · ") || "no new checks");
+      modal(ids.length ? "good" : "goal", w ? "VICTORY!" : ids.length ? "STATS PAID OFF!" : "LOGGED",
+        (ids.length ? "<ul>" + ids.map(id => `<li>✅ ${esc(LOCNAME[id])}</li>`).join("") + "</ul>" : "<p>No new checks this time.</p>") +
+        (prog.length ? `<p style="color:var(--mute)">${esc(prog.join(" · "))}</p>` : ""));
+      $("star").checked = false; for (const id of ["in-kills", "in-damage", "in-goals"]) $(id).value = 0;
+    }
+  } catch (e) {
+    modal("trap", "Not sent", "<p>Lost the connection to the room. Nothing was counted, try again in a sec.</p>");
+    if (!ws || ws.readyState > 1) connect();
+  }
+  busy = false; renderStats(); renderWin(); renderCol();
+}
+async function refreshWins(){
+  try { const v = await getVals(ALLKEYS()); for (const st of ["wins", ...D.STAT_KEYS]) totals[st] = v[key(st)] || 0; } catch {}
+  renderStats(); renderCol();
+}
+
+// ---- items ----
+const feedLog = [];
+function onItems(){
+  const key = `bsap_seen_${seed}_${slot}`;
+  let seen = store.get(key, null);
+  if (seen === null) seen = items.length;  // new device: don't replay old traps
+  const fresh = items.slice(seen);
+  store.set(key, items.length);
+  renderFeed(); renderAll();
+  const traps = fresh.map(i => ITEM[i.item]).filter(n => D.TRAPS[n]);
+  if (traps.length) modal("trap", "TRAP!", traps.map(t => `<p><b>${esc(t)}</b><br>${esc(D.TRAPS[t])}</p>`).join(""));
+  if (!goalSent && sd && count(D.STAR_TOKEN) >= sd.star_tokens_required) {
+    goalSent = true; send({cmd: "StatusUpdate", status: 30});
+    modal("goal", "GOAL!", `<p>${count(D.STAR_TOKEN)} Star Tokens. GG!</p>`);
+  }
+}
+function addFeed(kind, ic, title, sub){ feedLog.unshift({kind, ic, title, sub, t: Date.now()}); renderFeed(true); }
+function renderFeed(newTop){
+  const recv = items.map((it, i) => {
+    const n = ITEM[it.item] || "Item " + it.item;
+    const from = it.player === 0 ? "starting item" : it.player === slot ? "your own world" : "from " + (players[it.player] || "?");
+    const kind = D.TRAPS[n] ? "trap" : "", ic = D.TRAPS[n] ? "🪤" : n === D.STAR_TOKEN ? "⭐" : D.BRAWLERS.includes(n) ? "🥊" : D.MODES[n] ? "🗺️" : "🪙";
+    return {kind, ic, title: n, sub: from, i};
+  }).reverse();
+  const rows = [...feedLog, ...recv];
+  $("feed").innerHTML = rows.length ? rows.map((r, k) =>
+    `<div class="item ${r.kind}${newTop && k === 0 ? " new" : ""}"><span class="ic">${r.ic}</span><div>${esc(r.title)}<small>${esc(r.sub)}</small></div></div>`).join("")
+    : `<div class="empty">Nothing yet.</div>`;
+}
+
+// ---- rendering ----
+function setOnline(on){ $("dot").classList.toggle("on", on); }
+function showApp(){ $("connect").classList.add("hide"); $("app").classList.remove("hide"); $("nav").classList.remove("hide"); }
+function showConnect(){ $("connect").classList.remove("hide"); $("app").classList.add("hide"); $("nav").classList.add("hide"); }
+function renderStats(){
+  if (!sd) return;
+  const t = count(D.STAR_TOKEN), r = sd.star_tokens_required;
+  $("who").textContent = cfg.slot; $("s-tok").textContent = `${t}/${r}`;
+  $("s-bar").style.width = Math.min(100, 100 * t / r) + "%";
+  $("s-left").textContent = missing.size;
+  $("s-wins").textContent = totals.wins ?? 0;
+}
+function chip(name, on, locked, attr){
+  return `<button class="chip${locked ? " locked" : ""}" aria-pressed="${on}" ${attr}="${esc(name)}">${esc(name)}</button>`;
+}
+function renderWin(){
+  if (!sd) return;
+  const un = unlocked(), q = norm($("q").value), all = $("showlocked").checked;
+  const bs = sd.brawler_pool.filter(b => (all || un.has(b)) && norm(b).includes(q))
+    .sort((a, b) => (un.has(b) - un.has(a)) || a.localeCompare(b));
+  $("bgrid").innerHTML = bs.map(b => chip(b, b === selB, !un.has(b), "data-b")).join("") ||
+    `<div class="empty">${q ? "No match." : "No brawlers unlocked yet?"}</div>`;
+  $("mgrid").innerHTML = sd.modes.filter(md => all || un.has(md)).map(md => chip(md, md === selM, !un.has(md), "data-m")).join("");
+  $("sel-b").textContent = selB || "pick one"; $("sel-m").textContent = selM || "pick one";
+  $("submit").disabled = busy || !selB || !selM || !un.has(selB) || !un.has(selM);
+  $("submit").textContent = busy ? "Sending…" : won ? "Submit Win" : "Submit Loss";
+  $("goals-row").classList.toggle("hide", !(selM && D.GOAL_MODES.includes(selM)));
+  $("r-win").setAttribute("aria-pressed", won); $("r-loss").setAttribute("aria-pressed", !won);
+}
+function renderCol(){
+  if (!sd) return;
+  const un = unlocked();
+  const hb = sd.brawler_pool.filter(b => un.has(b)).length, hm = sd.modes.filter(md => un.has(md)).length;
+  $("col-bc").textContent = `${hb}/${sd.brawler_pool.length}`; $("col-mc").textContent = `${hm}/${sd.modes.length}`;
+  $("col-b").innerHTML = [...sd.brawler_pool].sort((a, b) => (un.has(b) - un.has(a)) || a.localeCompare(b))
+    .map(b => chip(b, false, !un.has(b), "data-x")).join("");
+  $("col-m").innerHTML = sd.modes.map(md => chip(md, false, !un.has(md), "data-x")).join("");
+  const rows = [["Wins", totals.wins || 0, sd.total_win_milestones, sd.milestone_step]]
+    .concat(D.STAT_KEYS.map(st => [D.STATS[st][0], totals[st] || 0, ...ms(st)])).filter(r => r[2] > 0);
+  $("ms").innerHTML = rows.map(([name, v, cnt, step]) => { const max = cnt * step, done = Math.min(cnt, Math.floor(v / step));
+    return `<div class="ms"><div class="row"><b>${esc(name)}</b><small>${done}/${cnt} checks</small></div>
+      <div class="bar"><i style="width:${Math.min(100, 100 * v / max)}%"></i></div>
+      <small>${v.toLocaleString()} / ${max.toLocaleString()}</small></div>`; }).join("") || `<div class="empty">No milestones in this seed.</div>`;
+}
+function renderAll(){ renderStats(); renderWin(); renderCol(); }
+
+const modalQ = [];
+function modal(kind, title, html){  // queued, so a trap arriving mid-popup never hides your win result
+  modalQ.push([kind, title, html]);
+  if (modalQ.length === 1) showModal();
+}
+function showModal(){
+  const [kind, title, html] = modalQ[0];
+  $("modal").className = "modal " + kind; $("m-title").textContent = title; $("m-body").innerHTML = html;
+  $("m-ok").textContent = modalQ.length > 1 ? `OK (${modalQ.length - 1} more)` : "OK";
+  $("m-ok").focus();
+}
+
+// ---- events ----
+$("cform").addEventListener("submit", e => {
+  e.preventDefault();
+  cfg = {server: $("f-server").value.trim(), slot: $("f-slot").value.trim(), pass: $("f-pass").value};
+  store.set("bsap_cfg", cfg);
+  $("cerr").textContent = ""; $("cbtn").disabled = true; wantOnline = true; sd = null; connect();
+});
+$("bgrid").addEventListener("click", e => { const c = e.target.closest("[data-b]"); if (c) { selB = c.dataset.b === selB ? null : c.dataset.b; renderWin(); } });
+$("mgrid").addEventListener("click", e => { const c = e.target.closest("[data-m]"); if (c) { selM = c.dataset.m === selM ? null : c.dataset.m; renderWin(); } });
+$("q").addEventListener("input", renderWin);
+$("r-win").addEventListener("click", () => { won = true; renderWin(); });
+$("r-loss").addEventListener("click", () => { won = false; renderWin(); });
+document.querySelector(".stats-in").addEventListener("click", e => {
+  const bt = e.target.closest("[data-step]"); if (!bt) return;
+  const inp = $("in-" + bt.dataset.step); inp.value = Math.max(0, Number(inp.value || 0) + Number(bt.dataset.d));
+});
+$("showlocked").addEventListener("change", renderWin);
+$("submit").addEventListener("click", submitWin);
+$("m-ok").addEventListener("click", () => { modalQ.shift(); if (modalQ.length) showModal(); else $("modal").classList.add("hide"); });
+$("nav").addEventListener("click", e => {
+  const t = e.target.closest("[data-tab]"); if (!t) return;
+  for (const b of $("nav").children) b.setAttribute("aria-selected", b === t);
+  for (const n of ["win", "col", "feed"]) $("tab-" + n).classList.toggle("hide", n !== t.dataset.tab);
+  window.scrollTo(0, 0);
+});
+$("who").addEventListener("click", () => { if (confirmSwitch()) { wantOnline = false; ws && ws.close(); sd = null; $("cbtn").disabled = false; showConnect(); } });
+let switchArmed = 0;
+function confirmSwitch(){ if (Date.now() - switchArmed < 2500) return true; switchArmed = Date.now(); $("who").textContent = "Tap again to switch slot"; setTimeout(renderStats, 2500); return false; }
+
+if (cfg.server && cfg.slot) { $("cbtn").disabled = true; wantOnline = true; connect(); }  // auto-reconnect on launch
+window.__bsap = {locationsFor, locId, ITEM, get totals(){ return totals }, get sd(){ return sd }, get items(){ return items }};
+}
+</script>
+</body>
+</html>
