@@ -1,29 +1,39 @@
 # Brawl Stars Archipelago: iPhone / Android web app
 
-A web page that connects straight to the Archipelago room as your slot. Pick a brawler and a mode, tap
-**Submit Win**, and the checks go out. You don't need Discord or a PC running. In Safari, tap
-Share → **Add to Home Screen** and it opens full-screen like an app.
+This is the original Brawl Stars Archipelago browser app. It connects directly to your Archipelago room as your slot. Choose a brawler and mode, record a win or loss, add optional match stats, and submit checks to the room.
 
-It shares win counts and Trophy Tax with the Discord bot (both are stored in the room itself), so players
-can use either one, even mixing them on the same slot.
+It includes:
+- Direct Archipelago WebSocket connection and automatic reconnect.
+- Brawler and game-mode selection based on the connected seed's slot data.
+- Win and loss submissions, Star Player tracking, and optional kills, damage, and goals.
+- Brawler, mode, total-win, and stat milestones.
+- Progress, received-item feed, and trap notifications.
+- Shared win/stat counters and Trophy Tax state stored in the Archipelago room.
+- Mobile-first layout for iPhone, Android, and desktop browsers.
 
-## Host it (once, free, about 3 minutes) with GitHub Pages
-1. On github.com click **New repository**. Name it `brawl-ap`, make it Public, and create it.
-2. Click **uploading an existing file** and drag in everything from the `site` folder
-   (`index.html`, `icon.png`, `manifest.webmanifest`). Commit.
-3. Go to **Settings → Pages**. Under Source pick **Deploy from a branch**, choose `main` / root, and save.
-4. After a minute your app is at `https://<your-username>.github.io/brawl-ap/`. Send that link to your friends.
+## Host it with GitHub Pages
+
+1. Open **Settings → Pages** in this repository.
+2. Under **Build and deployment**, choose **GitHub Actions** as the source.
+3. The included workflow deploys the site after pushes to `main`.
+4. When deployment finishes, open: https://thatoneguy2369.github.io/Brawl-AP/
+
+In Safari, tap **Share → Add to Home Screen** to launch it like an app.
 
 ## Using it
-- Room address: e.g. `archipelago.gg:38281` (the port from the room page). Slot name: the `name:` in your YAML.
-- It remembers your room and slot and reconnects by itself when you reopen it.
+
+- Room address: e.g. `archipelago.gg:38281` (use the port shown on the room page).
+- Slot name: enter the exact `name:` from your generated YAML.
+- Password: enter one only if the room requires it.
+- The app remembers your room and slot and reconnects when you reopen it.
 - Tap your name at the top twice to switch slots.
 
 ## Limits
-- Rooms hosted on archipelago.gg work. A room you host yourself on your PC usually won't, because a
-  secure (https) page can only reach rooms with secure websockets (wss). For those, use the Discord bot.
-- iOS pauses web pages in the background, so the app reconnects when you come back to it. Traps that
-  arrive while it's closed pop up the next time you open it.
+
+- Rooms hosted on archipelago.gg work when their WebSocket endpoint is reachable from the browser.
+- A self-hosted room on your PC usually will not work from the HTTPS site unless it offers secure WebSockets (`wss`).
+- iOS may pause web pages in the background. The app reconnects when you return; items received while it is closed appear on reconnect.
 
 ## Updating
-If the apworld changes (new brawlers), run `python build.py` and re-upload the `site` folder.
+
+The checked-in `index.html` is the built app. `app.template.html` is its source template. The template expects the generated game data object from the Brawl Stars APWorld's `data.py`; update the embedded data when the APWorld's brawler or mode data changes.
